@@ -1,0 +1,108 @@
+{
+  "name": "@listen-fire/resend",
+  "license": "Apache-2.0",
+  "version": "0.19.0",
+  "publishTo": "ghcr.io/listen-fire/resend",
+  "description": "Inbound email through Resend as a module (`@lf/resend`): each message Resend receives at the address you set up, checked by its Svix signature, fetched from Resend's API with your key, with its fields and attachments. Built as a WebAssembly component.",
+  "engines": {
+    "node": ">=24.20.0 <25"
+  },
+  "scripts": {
+    "code:type-check": "tsc --pretty --noEmit",
+    "test": "jest --config jest.config.cjs",
+    "build:npm": "node ../../scripts/build-npm-package.mjs .",
+    "build:component": "lf-build-component"
+  },
+  "main": "index.ts",
+  "types": "index.ts",
+  "type": "commonjs",
+  "lf": {
+    "name": "@lf/resend",
+    "component": "dist/resend.wasm",
+    "addressField": "baseUrl",
+    "capabilities": [
+      "files"
+    ],
+    "reaches": [
+      "api.resend.com"
+    ],
+    "reachesAnyHost": "Resend gives each attachment as a download link, and it does not document which host that link is on.",
+    "kit": {
+      "fake": [
+        "node",
+        "__test__/serve_fake.cjs"
+      ],
+      "credential": {
+        "answers": [
+          "kit-resend-key",
+          ""
+        ]
+      },
+      "writes": "kit-writes",
+      "deliveries": {
+        "webhookSecret": "whsec_a2l0LXJlc2VuZC1zaWduaW5nLXNlY3JldA==",
+        "programs": {
+          "read_attachment": {
+            "fakeMakes": "signed_with_attachment",
+            "doorReads": true
+          }
+        },
+        "refused": {
+          "stale": {
+            "fakeMakes": "stale",
+            "expect": "signature_invalid"
+          }
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@listen-fire/module-kit": "^0.18.0"
+  },
+  "peerDependencies": {
+    "@listen-fire/engine": ">=0.12.0 <1.0.0",
+    "@listen-fire/engine-contracts": ">=0.12.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@listen-fire/engine": "^0.18.0",
+    "@listen-fire/engine-contracts": "^0.18.0",
+    "@listen-fire/fake-channels": "^0.13.6",
+    "@types/jest": "29.5.14",
+    "@types/node": "20.16.5",
+    "componentize-qjs": "0.6.1",
+    "esbuild": "0.27.4",
+    "typescript": "5.5.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/listen-fire/resend.git",
+    "directory": "modules/resend"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./*": {
+        "types": "./dist/*.d.ts",
+        "default": "./dist/*.js"
+      },
+      "./package.json": "./package.json"
+    },
+    "typesVersions": {
+      "*": {
+        "*": [
+          "dist/*",
+          "*"
+        ]
+      }
+    }
+  }
+}
